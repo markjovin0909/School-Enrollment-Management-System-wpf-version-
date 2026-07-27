@@ -2084,9 +2084,10 @@
                                                   CanUserAddRows="False"
                                                   IsReadOnly="True"
                                                   HeadersVisibility="Column"
-                                                  VerticalAlignment="Stretch">
+                                                  VerticalAlignment="Stretch"
+                                                  RowHeight="32">
                                             <DataGrid.Columns>
-                                                <DataGridTextColumn Header="Requirement" Binding="{Binding Name}" Width="*"/>
+                                                <DataGridTextColumn Header="Requirement" Binding="{Binding Name}" Width="220"/>
                                                 <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100"/>
                                                 <DataGridTextColumn Header="Submitted" Binding="{Binding SubmittedDate}" Width="108"/>
                                                 <DataGridTextColumn Header="Notes" Binding="{Binding Notes}" Width="*"/>
@@ -2119,9 +2120,10 @@
                                                       CanUserAddRows="False"
                                                       IsReadOnly="True"
                                                       HeadersVisibility="Column"
-                                                      VerticalAlignment="Stretch">
+                                                      VerticalAlignment="Stretch"
+                                                      RowHeight="32">
                                                 <DataGrid.Columns>
-                                                    <DataGridTextColumn Header="Subject" Binding="{Binding Subject}" Width="*"/>
+                                                    <DataGridTextColumn Header="Subject" Binding="{Binding Subject}" Width="180"/>
                                                     <DataGridTextColumn Header="Period" Binding="{Binding Period}" Width="90"/>
                                                     <DataGridTextColumn Header="Written Works" Binding="{Binding WrittenWorks}" Width="96"/>
                                                     <DataGridTextColumn Header="Performance" Binding="{Binding PerformanceTasks}" Width="96"/>
@@ -2154,11 +2156,12 @@
                                                       CanUserAddRows="False"
                                                       IsReadOnly="True"
                                                       HeadersVisibility="Column"
-                                                      VerticalAlignment="Stretch">
+                                                      VerticalAlignment="Stretch"
+                                                      RowHeight="32">
                                                 <DataGrid.Columns>
-                                                    <DataGridTextColumn Header="Class Offering" Binding="{Binding ClassName}" Width="*"/>
-                                                    <DataGridTextColumn Header="Subject" Binding="{Binding SubjectName}" Width="*"/>
-                                                    <DataGridTextColumn Header="Teacher" Binding="{Binding TeacherName}" Width="*"/>
+                                                    <DataGridTextColumn Header="Class Offering" Binding="{Binding ClassName}" Width="160"/>
+                                                    <DataGridTextColumn Header="Subject" Binding="{Binding SubjectName}" Width="140"/>
+                                                    <DataGridTextColumn Header="Teacher" Binding="{Binding TeacherName}" Width="140"/>
                                                     <DataGridTextColumn Header="Status" Binding="{Binding EnrollmentStatus}" Width="100"/>
                                                 </DataGrid.Columns>
                                             </DataGrid>
@@ -2257,7 +2260,7 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="8"/>
-                                    <ColumnDefinition Width="280"/>
+                                    <ColumnDefinition Width="360"/>
                                 </Grid.ColumnDefinitions>
 
                                 <Border Grid.Column="0" Style="{StaticResource DetailTabCard}">
@@ -2277,11 +2280,12 @@
                                                   EnableRowVirtualization="True"
                                                   EnableColumnVirtualization="True"
                                                   ScrollViewer.CanContentScroll="True"
-                                                  VerticalAlignment="Stretch">
+                                                  VerticalAlignment="Stretch"
+                                                  RowHeight="32">
                                             <DataGrid.Columns>
                                                 <DataGridTextColumn Header="Student No" Binding="{Binding StudentNumber}" Width="108" IsReadOnly="True"/>
                                                 <DataGridTextColumn Header="LRN" Binding="{Binding Lrn}" Width="120" IsReadOnly="True"/>
-                                                <DataGridTextColumn Header="Student" Binding="{Binding StudentName}" Width="*" IsReadOnly="True"/>
+                                                <DataGridTextColumn Header="Student" Binding="{Binding StudentName}" Width="200" IsReadOnly="True"/>
                                                 <DataGridTextColumn Header="WW" Binding="{Binding WrittenWorksText, UpdateSourceTrigger=PropertyChanged}" Width="72"/>
                                                 <DataGridTextColumn Header="PT" Binding="{Binding PerformanceTasksText, UpdateSourceTrigger=PropertyChanged}" Width="72"/>
                                                 <DataGridTextColumn Header="QA" Binding="{Binding QuarterlyAssessmentText, UpdateSourceTrigger=PropertyChanged}" Width="72"/>
@@ -2298,30 +2302,69 @@
                                         <StackPanel>
                                             <controls:SectionHeader Title="Selected Grade"
                                                                     Subtitle=""
-                                                                    Margin="0,0,0,6"/>
-                                            <TextBlock x:Name="txtSGRosterHint"
-                                                       Text="Select filters to load the roster."
-                                                       Style="{StaticResource Text.Caption}"
-                                                       Margin="0,0,0,8"
-                                                       TextWrapping="Wrap"/>
-                                            <TextBlock Text="Offering" Style="{StaticResource Text.Caption}"/>
-                                            <TextBlock x:Name="txtSGOfferingValue" Style="{StaticResource Text.Body}" Text="-" Margin="0,0,0,6" TextWrapping="Wrap"/>
-                                            <TextBlock Text="Grading Period" Style="{StaticResource Text.Caption}"/>
-                                            <TextBlock x:Name="txtSGPeriodValue" Style="{StaticResource Text.Body}" Text="-" Margin="0,0,0,6"/>
-                                            <TextBlock Text="Student" Style="{StaticResource Text.Caption}"/>
-                                            <TextBlock x:Name="txtSGStudentValue" Style="{StaticResource Text.Body}" Text="-" Margin="0,0,0,6" TextWrapping="Wrap"/>
-                                            <TextBlock Text="Status" Style="{StaticResource Text.Caption}"/>
-                                            <TextBlock x:Name="txtSGLockStateValue" Style="{StaticResource Text.Body}" Text="-" Margin="0,0,0,6"/>
-                                            <TextBlock Text="Written Works" Style="{StaticResource Text.Caption}"/>
-                                            <TextBlock x:Name="txtSGWrittenWorksValue" Style="{StaticResource Text.Body}" Text="-" Margin="0,0,0,6"/>
-                                            <TextBlock Text="Performance Tasks" Style="{StaticResource Text.Caption}"/>
-                                            <TextBlock x:Name="txtSGPerformanceTasksValue" Style="{StaticResource Text.Body}" Text="-" Margin="0,0,0,6"/>
-                                            <TextBlock Text="Quarterly Assessment" Style="{StaticResource Text.Caption}"/>
-                                            <TextBlock x:Name="txtSGQuarterlyAssessmentValue" Style="{StaticResource Text.Body}" Text="-" Margin="0,0,0,6"/>
-                                            <TextBlock Text="Quarter Grade" Style="{StaticResource Text.Caption}"/>
-                                            <TextBlock x:Name="txtSGQuarterGradeValue" Style="{StaticResource Text.Body}" Text="-" Margin="0,0,0,6"/>
-                                            <TextBlock Text="Submitted / Locked" Style="{StaticResource Text.Caption}"/>
-                                            <TextBlock x:Name="txtSGTimestampsValue" Style="{StaticResource Text.Body}" Text="-" TextWrapping="Wrap"/>
+                                                                    Margin="0,0,0,12"/>
+                                            
+                                            <!-- Student and Course Info -->
+                                            <TextBlock Text="Student" Style="{StaticResource Text.Caption}" Margin="0,0,0,2"/>
+                                            <TextBlock x:Name="txtSGStudentValue" FontSize="16" FontWeight="SemiBold" Text="-" Margin="0,0,0,10" TextWrapping="Wrap"/>
+                                            
+                                            <TextBlock Text="Offering" Style="{StaticResource Text.Caption}" Margin="0,0,0,2"/>
+                                            <TextBlock x:Name="txtSGOfferingValue" FontSize="14" Text="-" Margin="0,0,0,10" TextWrapping="Wrap"/>
+                                            
+                                            <TextBlock Text="Period" Style="{StaticResource Text.Caption}" Margin="0,0,0,2"/>
+                                            <TextBlock x:Name="txtSGPeriodValue" FontSize="14" Text="-" Margin="0,0,0,16"/>
+                                            
+                                            <!-- Grade Components -->
+                                            <Border BorderBrush="#E0E0E0" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+                                                <StackPanel>
+                                                    <Grid Margin="0,0,0,8">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="Written Works" FontSize="13" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="txtSGWrittenWorksValue" Grid.Column="1" FontSize="18" FontWeight="Bold" Text="-" HorizontalAlignment="Right"/>
+                                                    </Grid>
+                                                    
+                                                    <Grid Margin="0,0,0,8">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="Performance Tasks" FontSize="13" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="txtSGPerformanceTasksValue" Grid.Column="1" FontSize="18" FontWeight="Bold" Text="-" HorizontalAlignment="Right"/>
+                                                    </Grid>
+                                                    
+                                                    <Grid Margin="0,0,0,12">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="Quarterly Assessment" FontSize="13" VerticalAlignment="Center"/>
+                                                        <TextBlock x:Name="txtSGQuarterlyAssessmentValue" Grid.Column="1" FontSize="18" FontWeight="Bold" Text="-" HorizontalAlignment="Right"/>
+                                                    </Grid>
+                                                    
+                                                    <!-- Final Grade -->
+                                                    <Border Background="#F5F5F5" Padding="12,10" CornerRadius="4">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Text="Quarter Grade" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                            <TextBlock x:Name="txtSGQuarterGradeValue" Grid.Column="1" FontSize="24" FontWeight="Bold" Text="-" HorizontalAlignment="Right"/>
+                                                        </Grid>
+                                                    </Border>
+                                                    
+                                                    <!-- Status -->
+                                                    <TextBlock x:Name="txtSGLockStateValue" FontSize="12" Text="-" Margin="0,12,0,0" HorizontalAlignment="Center" Opacity="0.6"/>
+                                                </StackPanel>
+                                            </Border>
+                                            
+                                            <!-- Hidden hint for filter message -->
+                                            <TextBlock x:Name="txtSGRosterHint" Visibility="Collapsed"/>
+                                            <!-- Hidden timestamp field -->
+                                            <TextBlock x:Name="txtSGTimestampsValue" Visibility="Collapsed"/>
                                         </StackPanel>
                                     </ScrollViewer>
                                 </Border>
@@ -2528,10 +2571,11 @@
                                                   CanUserAddRows="False"
                                                   IsReadOnly="True"
                                                   HeadersVisibility="Column"
-                                                  VerticalAlignment="Stretch">
+                                                  VerticalAlignment="Stretch"
+                                                  RowHeight="32">
                                             <DataGrid.Columns>
-                                                <DataGridTextColumn Header="Subject" Binding="{Binding SubjectName}" Width="*"/>
-                                                <DataGridTextColumn Header="Section" Binding="{Binding SectionName}" Width="*"/>
+                                                <DataGridTextColumn Header="Subject" Binding="{Binding SubjectName}" Width="160"/>
+                                                <DataGridTextColumn Header="Section" Binding="{Binding SectionName}" Width="120"/>
                                                 <DataGridTextColumn Header="Grade Level" Binding="{Binding GradeLevel}" Width="100"/>
                                                 <DataGridTextColumn Header="School Year" Binding="{Binding SchoolYear}" Width="100"/>
                                                 <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="90"/>
@@ -2556,9 +2600,10 @@
                                                   CanUserAddRows="False"
                                                   IsReadOnly="True"
                                                   HeadersVisibility="Column"
-                                                  VerticalAlignment="Stretch">
+                                                  VerticalAlignment="Stretch"
+                                                  RowHeight="32">
                                             <DataGrid.Columns>
-                                                <DataGridTextColumn Header="Section" Binding="{Binding SectionName}" Width="*"/>
+                                                <DataGridTextColumn Header="Section" Binding="{Binding SectionName}" Width="140"/>
                                                 <DataGridTextColumn Header="Grade Level" Binding="{Binding GradeLevel}" Width="100"/>
                                                 <DataGridTextColumn Header="School Year" Binding="{Binding SchoolYear}" Width="100"/>
                                                 <DataGridTextColumn Header="Students" Binding="{Binding StudentCount}" Width="72"/>
@@ -2662,9 +2707,10 @@
                                                   CanUserAddRows="False"
                                                   IsReadOnly="True"
                                                   HeadersVisibility="Column"
-                                                  VerticalAlignment="Stretch">
+                                                  VerticalAlignment="Stretch"
+                                                  RowHeight="32">
                                             <DataGrid.Columns>
-                                                <DataGridTextColumn Header="Requirement" Binding="{Binding Name}" Width="*"/>
+                                                <DataGridTextColumn Header="Requirement" Binding="{Binding Name}" Width="220"/>
                                                 <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100"/>
                                                 <DataGridTextColumn Header="Submitted" Binding="{Binding SubmittedDate}" Width="108"/>
                                             </DataGrid.Columns>
@@ -2688,10 +2734,11 @@
                                                   CanUserAddRows="False"
                                                   IsReadOnly="True"
                                                   HeadersVisibility="Column"
-                                                  VerticalAlignment="Stretch">
+                                                  VerticalAlignment="Stretch"
+                                                  RowHeight="32">
                                             <DataGrid.Columns>
-                                                <DataGridTextColumn Header="Subject" Binding="{Binding SubjectName}" Width="*"/>
-                                                <DataGridTextColumn Header="Teacher" Binding="{Binding TeacherName}" Width="*"/>
+                                                <DataGridTextColumn Header="Subject" Binding="{Binding SubjectName}" Width="180"/>
+                                                <DataGridTextColumn Header="Teacher" Binding="{Binding TeacherName}" Width="160"/>
                                                 <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100"/>
                                             </DataGrid.Columns>
                                         </DataGrid>

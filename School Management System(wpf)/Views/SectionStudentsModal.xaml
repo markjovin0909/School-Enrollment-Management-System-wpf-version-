@@ -53,11 +53,12 @@
                       IsReadOnly="True"
                       HeadersVisibility="Column"
                       BorderThickness="0"
-                      Background="Transparent">
+                      Background="Transparent"
+                      RowHeight="32">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Student No" Binding="{Binding StudentNumber}" Width="120"/>
                     <DataGridTextColumn Header="LRN" Binding="{Binding Lrn}" Width="130"/>
-                    <DataGridTextColumn Header="Full Name" Binding="{Binding FullName}" Width="*"/>
+                    <DataGridTextColumn Header="Full Name" Binding="{Binding FullName}" Width="200"/>
                     <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="90"/>
                 </DataGrid.Columns>
             </DataGrid>

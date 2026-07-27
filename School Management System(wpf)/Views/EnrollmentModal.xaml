@@ -164,9 +164,10 @@
                                       IsReadOnly="True"
                                       MaxHeight="160"
                                       HeadersVisibility="Column"
-                                      BorderThickness="0">
+                                      BorderThickness="0"
+                                      RowHeight="32">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Subject" Binding="{Binding SubjectName}" Width="*"/>
+                                    <DataGridTextColumn Header="Subject" Binding="{Binding SubjectName}" Width="180"/>
                                     <DataGridTextColumn Header="Teacher" Binding="{Binding TeacherName}" Width="150"/>
                                     <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="90"/>
                                 </DataGrid.Columns>

@@ -63,11 +63,12 @@
                           IsReadOnly="True"
                           EnableRowVirtualization="True"
                           EnableColumnVirtualization="True"
-                          HeadersVisibility="Column">
+                          HeadersVisibility="Column"
+                          RowHeight="32">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Student No" Binding="{Binding StudentNumber}" Width="130"/>
                         <DataGridTextColumn Header="LRN" Binding="{Binding Lrn}" Width="140"/>
-                        <DataGridTextColumn Header="Full Name" Binding="{Binding FullName}" Width="*"/>
+                        <DataGridTextColumn Header="Full Name" Binding="{Binding FullName}" Width="200"/>
                         <DataGridTextColumn Header="Student Status" Binding="{Binding Status}" Width="120"/>
                         <DataGridTextColumn Header="Class Status" Binding="{Binding ClassStatus}" Width="120"/>
                     </DataGrid.Columns>
