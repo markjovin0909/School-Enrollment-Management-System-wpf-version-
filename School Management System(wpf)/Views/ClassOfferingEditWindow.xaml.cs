@@ -27,14 +27,36 @@ namespace School_Management_System.Views
         public ClassOfferingEditWindow(long offeringId)
         {
             _offeringId = offeringId;
-            InitializeComponent();
+            
+            try
+            {
+                InitializeComponent();
+            }
+            catch (Exception ex)
+            {
+                var msg = $"InitializeComponent failed: {ex.Message}";
+                if (ex.InnerException != null)
+                {
+                    msg += $"\n\nInner: {ex.InnerException.Message}";
+                }
+                MessageBox.Show(msg + $"\n\nStack:\n{ex.StackTrace}", "XAML Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                throw;
+            }
 
-            cboStatus.ItemsSource = Enum.GetValues(typeof(ClassOfferingStatus));
-            btnSave.Click += (_, _) => SaveOffering();
-            btnCancel.Click += (_, _) => Close();
+            try
+            {
+                cboStatus.ItemsSource = Enum.GetValues(typeof(ClassOfferingStatus));
+                btnSave.Click += (_, _) => SaveOffering();
+                btnCancel.Click += (_, _) => Close();
 
-            LoadLookups();
-            LoadOffering();
+                LoadLookups();
+                LoadOffering();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Post-init failed: {ex.Message}\n\nStack trace: {ex.StackTrace}", "Initialization Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                throw;
+            }
         }
 
         private void LoadLookups()
@@ -74,7 +96,17 @@ namespace School_Management_System.Views
             txtSchoolYear.Text = schoolYear?.Name ?? string.Empty;
             txtCurriculum.Text = curriculum?.Name ?? string.Empty;
             cboTeacher.SelectedValue = _offering.TeacherId ?? 0L;
-            cboStatus.SelectedItem = _offering.Status;
+            
+            // Fix: Find and select the matching enum value in the ComboBox
+            foreach (var item in cboStatus.Items)
+            {
+                if (item is ClassOfferingStatus status && status == _offering.Status)
+                {
+                    cboStatus.SelectedItem = item;
+                    break;
+                }
+            }
+            
             txtRoom.Text = _offering.Room ?? string.Empty;
         }
 
@@ -135,12 +167,20 @@ namespace School_Management_System.Views
                 _offeringService.Update(_offering);
                 AuditTrailService.Log("UPDATE", "class_offerings", _offering.Id, oldData, _offering);
                 SavedOfferingId = _offering.Id;
+                
+                MessageBox.Show("Class offering updated successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                
                 DialogResult = true;
                 Close();
             }
             catch (DomainValidationException ex)
             {
+                MessageBox.Show($"Failed to update class offering: {ex.Message}", "Update Failed", MessageBoxButton.OK, MessageBoxImage.Error);
                 ShowValidationSummary(new[] { ex.Message });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to update class offering: {ex.Message}", "Update Failed", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

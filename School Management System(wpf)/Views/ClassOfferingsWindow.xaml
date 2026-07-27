@@ -30,24 +30,32 @@
                                 Subtitle="Offerings and assignment state"
                                 Margin="0,0,0,10"/>
 
-        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardPanel}" Margin="0,0,8,8" Padding="10">
+        <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" x:Name="searchPanel" Style="{StaticResource CardPanel}" Margin="0,0,0,8" Padding="10">
             <Grid>
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="190"/>
                     <ColumnDefinition Width="120"/>
                     <ColumnDefinition Width="160"/>
                     <ColumnDefinition Width="220"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <ComboBox Grid.Column="0" x:Name="cboSchoolYear" Margin="0,0,8,0" DisplayMemberPath="Name" SelectedValuePath="Id"/>
-                <ComboBox Grid.Column="1" x:Name="cboGradeLevel" Margin="0,0,8,0" DisplayMemberPath="Code" SelectedValuePath="Id"/>
-                <ComboBox Grid.Column="2" x:Name="cboSection" Margin="0,0,8,0" DisplayMemberPath="Name" SelectedValuePath="Id"/>
-                <TextBox Grid.Column="3" x:Name="txtSearch" Margin="0,0,8,0"/>
-                <Button Grid.Column="4" x:Name="btnRefresh" Content="Refresh" Width="80" Style="{StaticResource RefreshActionButton}"/>
+                <Button Grid.Column="0" x:Name="btnGenerate" Content="Generate" Width="96" Margin="0,0,8,0"/>
+                <Button Grid.Column="1" x:Name="btnEdit" Content="Edit" Width="80" Margin="0,0,8,0" Style="{StaticResource EditActionButton}"/>
+                <Button Grid.Column="2" x:Name="btnFinalize" Content="Finalize" Width="90" Margin="0,0,8,0" Style="{StaticResource GhostButton}"/>
+                <Button Grid.Column="3" x:Name="btnDelete" Content="Delete" Width="80" Margin="0,0,8,0" Style="{StaticResource DeleteActionButton}"/>
+                <ComboBox Grid.Column="4" x:Name="cboSchoolYear" Margin="0,0,8,0" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+                <ComboBox Grid.Column="5" x:Name="cboGradeLevel" Margin="0,0,8,0" DisplayMemberPath="Code" SelectedValuePath="Id"/>
+                <ComboBox Grid.Column="6" x:Name="cboSection" Margin="0,0,8,0" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+                <TextBox Grid.Column="7" x:Name="txtSearch" Margin="0,0,8,0"/>
+                <Button Grid.Column="8" x:Name="btnRefresh" Content="Refresh" Width="80" Style="{StaticResource RefreshActionButton}"/>
             </Grid>
         </Border>
 
-        <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource CardPanel}" Margin="0,0,8,0">
+        <Border Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" x:Name="listPanel" Style="{StaticResource CardPanel}" Margin="0">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -65,30 +73,12 @@
             </Grid>
         </Border>
 
-        <ScrollViewer Grid.Row="1" Grid.RowSpan="2" Grid.Column="1" Margin="8,0,0,0" VerticalScrollBarVisibility="Auto">
+        <ScrollViewer x:Name="editorPanel" Grid.Row="1" Grid.RowSpan="2" Grid.Column="1" Margin="8,0,0,0" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
             <Border Style="{StaticResource CardPanel}">
                 <StackPanel>
-                    <controls:SectionHeader Title="Offering Details" Subtitle="" Margin="0,0,0,8"/>
-                    <Border Style="{StaticResource InfoBanner}" Margin="0,0,0,12">
-                        <TextBlock Text="Generate from the selected section, then review the selected row here or open the dedicated edit modal for teacher, room, and status updates."
-                                   TextWrapping="Wrap"/>
-                    </Border>
-                    <Label Content="Subject"/>
-                    <TextBox x:Name="txtSubject" IsReadOnly="True"/>
-                    <Label Content="Teacher" Margin="0,8,0,0"/>
-                    <ComboBox x:Name="cboTeacher" DisplayMemberPath="Name" SelectedValuePath="Id" IsEnabled="False"/>
-                    <Label Content="Status" Margin="0,8,0,0"/>
-                    <ComboBox x:Name="cboStatus" IsEnabled="False"/>
-                    <Label Content="Room" Margin="0,8,0,0"/>
-                    <TextBox x:Name="txtRoom" IsReadOnly="True"/>
-
-                    <WrapPanel Margin="0,12,0,0">
-                        <Button x:Name="btnGenerate" Content="Generate" Width="96"/>
-                        <Button x:Name="btnSave" Content="Edit Selected" Width="104"/>
-                        <Button x:Name="btnFinalize" Content="Finalize" Width="90" Style="{StaticResource GhostButton}"/>
-                        <Button x:Name="btnDelete" Content="Delete" Width="80" Style="{StaticResource DeleteActionButton}"/>
-                        <Button x:Name="btnClear" Content="Clear" Width="80" Style="{StaticResource CancelActionButton}"/>
-                    </WrapPanel>
+                    <!-- Hidden controls referenced by code - kept for compatibility -->
+                    <ComboBox x:Name="cboTeacher" DisplayMemberPath="Name" SelectedValuePath="Id" Visibility="Collapsed"/>
+                    <ComboBox x:Name="cboStatus" Visibility="Collapsed"/>
                 </StackPanel>
             </Border>
         </ScrollViewer>

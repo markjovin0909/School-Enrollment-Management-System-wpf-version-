@@ -167,9 +167,10 @@ namespace School_Management_System.Views
         {
             Title = "Edit Section";
             ConfigureModalEditorChrome();
-            btnAdd.Content = "Save";
-            btnSave.Visibility = Visibility.Collapsed;
-            btnArchiveRestore.Visibility = Visibility.Collapsed;
+            btnAdd.Visibility = Visibility.Collapsed;
+            btnSave.Content = "Save";
+            btnSave.Visibility = Visibility.Visible;
+            btnArchiveRestore.Visibility = Visibility.Visible;
             btnClear.Content = "Cancel";
             LoadEditorFromEntity();
         }
@@ -212,6 +213,7 @@ namespace School_Management_System.Views
             Title = "Create Section";
             ConfigureModalEditorChrome();
             btnAdd.Content = "Create";
+            btnAdd.Visibility = Visibility.Visible;
             btnSave.Visibility = Visibility.Collapsed;
             btnArchiveRestore.Visibility = Visibility.Collapsed;
             btnClear.Content = "Cancel";
@@ -404,6 +406,9 @@ namespace School_Management_System.Views
             {
                 _sectionService.Create(section);
                 AuditTrailService.Log("CREATE", "sections", section.Id, null, section);
+                
+                MessageBox.Show("Section created successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                
                 if (_mode == EditorMode.Create)
                 {
                     DialogResult = true;
@@ -415,11 +420,11 @@ namespace School_Management_System.Views
             }
             catch (DomainValidationException ex)
             {
-                MessageBox.Show(ex.Message, "Section", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show($"Failed to create section: {ex.Message}", "Creation Failed", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to create section: {ex.Message}", "Section", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Failed to create section: {ex.Message}", "Creation Failed", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -468,15 +473,25 @@ namespace School_Management_System.Views
             {
                 _sectionService.Update(section);
                 AuditTrailService.Log("UPDATE", "sections", section.Id, oldData, section);
+                
+                MessageBox.Show("Section updated successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                
+                if (_mode == EditorMode.Edit)
+                {
+                    DialogResult = true;
+                    Close();
+                    return;
+                }
+                
                 LoadData(section.Id);
             }
             catch (DomainValidationException ex)
             {
-                MessageBox.Show(ex.Message, "Section", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show($"Failed to update section: {ex.Message}", "Update Failed", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to update section: {ex.Message}", "Section", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Failed to update section: {ex.Message}", "Update Failed", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

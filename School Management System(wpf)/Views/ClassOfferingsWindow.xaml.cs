@@ -53,16 +53,27 @@ namespace School_Management_System.Views
 
             btnRefresh.Click += (_, _) => LoadOfferings();
             btnGenerate.Click += (_, _) => GenerateOfferings();
-            btnSave.Click += (_, _) => OpenEditOfferingWindow();
+            btnEdit.Click += (_, _) => OpenEditOfferingWindow();
             btnFinalize.Click += (_, _) => FinalizeOffering();
             btnDelete.Click += (_, _) => DeleteOffering();
-            btnClear.Click += (_, _) => ClearEditor();
 
             cboStatus.ItemsSource = Enum.GetValues(typeof(ClassOfferingStatus));
 
+            // Hide the editor panel to enforce modal workflow
+            ConfigureListMode();
+
             LoadLookups();
             LoadOfferings();
-            ClearEditor();
+        }
+
+        private void ConfigureListMode()
+        {
+            editorPanel.Visibility = Visibility.Collapsed;
+            Grid.SetColumn(searchPanel, 0);
+            Grid.SetColumnSpan(searchPanel, 2);
+            searchPanel.Margin = new Thickness(0, 0, 0, 8);
+            Grid.SetColumnSpan(listPanel, 2);
+            listPanel.Margin = new Thickness(0);
         }
 
         private void LoadLookups()
@@ -247,17 +258,6 @@ namespace School_Management_System.Views
             }
 
             _selectedId = row.Row.Field<long>("Id");
-            var offering = _offeringService.GetById(_selectedId.Value);
-            if (offering == null)
-            {
-                return;
-            }
-
-            var subject = _subjects.FirstOrDefault(s => s.Id == offering.SubjectId);
-            txtSubject.Text = subject?.Title ?? string.Empty;
-            txtRoom.Text = offering.Room ?? string.Empty;
-            cboTeacher.SelectedValue = offering.TeacherId ?? 0L;
-            cboStatus.SelectedItem = offering.Status;
         }
 
         private void GenerateOfferings()
@@ -286,6 +286,13 @@ namespace School_Management_System.Views
                 .Where(m => m.CurriculumId == curriculum.Id && m.GradeLevelId == section.GradeLevelId)
                 .ToList();
 
+            if (mappings.Count == 0)
+            {
+                MessageBox.Show("No subjects found in the curriculum for this grade level.", "Generate", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var createdCount = 0;
             foreach (var mapping in mappings)
             {
                 var exists = _offeringService.GetAll().Any(o =>
@@ -313,12 +320,22 @@ namespace School_Management_System.Views
                     _offeringService.Create(offering);
                     AuditTrailService.Log("CREATE", "class_offerings", offering.Id, null, offering);
                     lastCreatedId = offering.Id;
+                    createdCount++;
                 }
                 catch (DomainValidationException ex)
                 {
                     MessageBox.Show(ex.Message, "Generate Offerings", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
+            }
+
+            if (createdCount > 0)
+            {
+                MessageBox.Show($"{createdCount} class offering(s) generated successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else
+            {
+                MessageBox.Show("All offerings already exist for this section.", "Generate", MessageBoxButton.OK, MessageBoxImage.Information);
             }
 
             LoadOfferings(lastCreatedId);
@@ -332,10 +349,25 @@ namespace School_Management_System.Views
                 return;
             }
 
-            var window = new ClassOfferingEditWindow(_selectedId.Value);
-            if (AppFeedbackService.ShowOwnedDialog(window, this, gridOfferings) == true && window.SavedOfferingId.HasValue)
+            try
             {
-                LoadOfferings(window.SavedOfferingId.Value);
+                var window = new ClassOfferingEditWindow(_selectedId.Value);
+                
+                // Only set owner if this window is properly shown
+                if (this.IsLoaded && this.IsVisible)
+                {
+                    window.Owner = this;
+                }
+                
+                if (window.ShowDialog() == true && window.SavedOfferingId.HasValue)
+                {
+                    LoadOfferings(window.SavedOfferingId.Value);
+                }
+            }
+            catch (Exception ex)
+            {
+                var innerMsg = ex.InnerException != null ? $"\n\nInner Exception: {ex.InnerException.Message}" : "";
+                MessageBox.Show($"Failed to open edit window: {ex.Message}{innerMsg}\n\nStack Trace:\n{ex.StackTrace}", "Edit Window Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -365,11 +397,16 @@ namespace School_Management_System.Views
             {
                 _offeringService.Update(offering);
                 AuditTrailService.Log("UPDATE", "class_offerings", offering.Id, oldData, offering);
+                MessageBox.Show("Class offering finalized successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
                 LoadOfferings(offering.Id);
             }
             catch (DomainValidationException ex)
             {
-                MessageBox.Show(ex.Message, "Finalize Offering", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show($"Failed to finalize offering: {ex.Message}", "Finalize Failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to finalize offering: {ex.Message}", "Finalize Failed", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -386,29 +423,26 @@ namespace School_Management_System.Views
                 return;
             }
 
-            var offering = _offeringService.GetById(_selectedId.Value);
-            if (offering != null)
+            try
             {
-                AuditTrailService.Log("DELETE", "class_offerings", offering.Id, offering, null);
+                var offering = _offeringService.GetById(_selectedId.Value);
+                if (offering != null)
+                {
+                    AuditTrailService.Log("DELETE", "class_offerings", offering.Id, offering, null);
+                }
+
+                _offeringService.Delete(_selectedId.Value);
+                MessageBox.Show("Class offering deleted successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                LoadOfferings();
             }
-
-            _offeringService.Delete(_selectedId.Value);
-            LoadOfferings();
-            ClearEditor();
-        }
-
-        private void ClearEditor()
-        {
-            _selectedId = null;
-            txtSubject.Clear();
-            txtRoom.Clear();
-            cboTeacher.SelectedValue = 0L;
-            if (cboStatus.Items.Count > 0)
+            catch (DomainValidationException ex)
             {
-                cboStatus.SelectedIndex = 0;
+                MessageBox.Show($"Failed to delete offering: {ex.Message}", "Delete Failed", MessageBoxButton.OK, MessageBoxImage.Error);
             }
-
-            gridOfferings.SelectedItem = null;
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to delete offering: {ex.Message}", "Delete Failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private sealed class TeacherOption
