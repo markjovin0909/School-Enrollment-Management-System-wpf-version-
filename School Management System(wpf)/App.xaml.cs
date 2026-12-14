@@ -9,6 +9,22 @@ namespace School_Management_System
     {
         public App()
         {
+            AppDomain.CurrentDomain.UnhandledException += (s, e) =>
+            {
+                try
+                {
+                    System.IO.File.WriteAllText("crash.log", e.ExceptionObject?.ToString());
+                }
+                catch { }
+            };
+            DispatcherUnhandledException += (s, e) =>
+            {
+                try
+                {
+                    System.IO.File.WriteAllText("crash.log", e.Exception?.ToString());
+                }
+                catch { }
+            };
             InitializeComponent();
         }
 

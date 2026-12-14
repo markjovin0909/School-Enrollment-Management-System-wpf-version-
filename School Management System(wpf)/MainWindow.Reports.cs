@@ -861,6 +861,11 @@ namespace School_Management_System
                 return;
             }
 
+            if (!SensitiveActionAuthService.EnsureReAuthenticated("Export Report CSV", this, "reports"))
+            {
+                return;
+            }
+
             var exportedPath = CsvExportService.SaveDataTable(_reportsTable, ResolveDefaultReportFileName());
             if (string.IsNullOrWhiteSpace(exportedPath))
             {

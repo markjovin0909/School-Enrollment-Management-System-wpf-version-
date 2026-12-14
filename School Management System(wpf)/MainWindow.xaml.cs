@@ -115,6 +115,10 @@ namespace School_Management_System
             ApplyBranding();
             txtCurrentUser.Text = $"User: {_currentUser.Username}";
             txtCurrentEnvironment.Text = $"Environment: {DatabaseConfig.ActiveEnvironment}";
+            var previousLogin = SessionContext.PreviousLoginAtUtc?.ToLocalTime();
+            txtLastLogin.Text = previousLogin.HasValue
+                ? $"Last login: {previousLogin.Value:MMM dd, yyyy h:mm tt}"
+                : "Last login: First session";
             txtTodayInfo.Text = DateTime.Today.ToString("dddd, MMMM dd, yyyy");
 
             WireNavigation();

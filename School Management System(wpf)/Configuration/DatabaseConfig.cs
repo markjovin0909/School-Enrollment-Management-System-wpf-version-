@@ -1,6 +1,7 @@
 using System;
 using System.Configuration;
 using System.IO;
+using School_Management_System.Services.Cryptography;
 
 namespace School_Management_System.Configuration
 {
@@ -80,7 +81,7 @@ namespace School_Management_System.Configuration
             var overrideValue = GetConnectionStringOverride(environment);
             if (!string.IsNullOrWhiteSpace(overrideValue))
             {
-                return overrideValue;
+                return EnforceTls(overrideValue, environment);
             }
 
             var connectionStringName = GetConnectionStringName(environment);
@@ -92,7 +93,7 @@ namespace School_Management_System.Configuration
                     $"Connection string '{connectionStringName}' is missing or empty in App.config.");
             }
 
-            return connectionString.ConnectionString;
+            return EnforceTls(connectionString.ConnectionString, environment);
         }
 
         /// <summary>
@@ -173,9 +174,9 @@ namespace School_Management_System.Configuration
                 config.AppSettings.Settings["ActiveEnvironment"].Value = activeEnvironment.ToString();
             }
 
-            SetAppSetting(config, LocalOverrideKey, dbLocal);
-            SetAppSetting(config, RemoteOverrideKey, dbRemote);
-            SetAppSetting(config, OnlineOverrideKey, dbOnline);
+            SetAppSetting(config, LocalOverrideKey, DpapiSecretProtector.Protect(dbLocal) ?? dbLocal);
+            SetAppSetting(config, RemoteOverrideKey, DpapiSecretProtector.Protect(dbRemote) ?? dbRemote);
+            SetAppSetting(config, OnlineOverrideKey, DpapiSecretProtector.Protect(dbOnline) ?? dbOnline);
 
             config.Save(ConfigurationSaveMode.Modified);
             ConfigurationManager.RefreshSection("appSettings");
@@ -202,7 +203,36 @@ namespace School_Management_System.Configuration
                 _ => throw new ArgumentOutOfRangeException(nameof(environment), environment, "Unknown environment.")
             };
 
-            return GetAppSetting(key);
+            var rawValue = GetAppSetting(key);
+            if (string.IsNullOrWhiteSpace(rawValue))
+            {
+                return null;
+            }
+
+            return DpapiSecretProtector.Unprotect(rawValue);
+        }
+
+        private static string EnforceTls(string? connectionString, Environment environment)
+        {
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                return string.Empty;
+            }
+
+            // Only enforce TLS for non-local environments
+            if (environment == Environment.Local)
+            {
+                return connectionString;
+            }
+
+            var lower = connectionString.ToLowerInvariant();
+            if (!lower.Contains("sslmode") && !lower.Contains("ssl mode") && !lower.Contains("ssl-mode"))
+            {
+                var trimmed = connectionString.TrimEnd(';');
+                return $"{trimmed};SslMode=Required";
+            }
+
+            return connectionString;
         }
 
         private static System.Configuration.Configuration GetOverrideConfiguration()

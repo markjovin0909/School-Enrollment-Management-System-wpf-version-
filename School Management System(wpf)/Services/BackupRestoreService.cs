@@ -13,6 +13,7 @@ using System.Windows.Forms;
 using Microsoft.EntityFrameworkCore;
 using School_Management_System.Data;
 using School_Management_System.Models;
+using School_Management_System.Services.Cryptography;
 
 namespace School_Management_System.Services
 {
@@ -132,18 +133,65 @@ namespace School_Management_System.Services
                 }
 
                 var extension = Path.GetExtension(path);
-                if (string.Equals(extension, ".zip", StringComparison.OrdinalIgnoreCase))
+                var isEncrypted = AesGcmEncryptionService.IsEncryptedBackup(path);
+                if (isEncrypted)
                 {
+                    if (string.IsNullOrWhiteSpace(request.EncryptionPassphrase))
+                    {
+                        var fail = RestorePreflightResult.Fail(
+                            "Passphrase required for encrypted backup.",
+                            new[] { "Backup file is encrypted with AES-256-GCM. Please enter the backup passphrase." });
+                        fail.Checks.AddRange(baseChecks.Checks);
+                        fail.Checks.Add(PreflightCheckResult.Block("PASSPHRASE_REQUIRED", "Backup file is encrypted. Passphrase is required to restore."));
+                        RaiseRestorePreflightException(fail, correlationId);
+                        return fail;
+                    }
+
+                    if (!AesGcmEncryptionService.VerifyPassphrase(path, request.EncryptionPassphrase))
+                    {
+                        var fail = RestorePreflightResult.Fail(
+                            "Invalid backup passphrase.",
+                            new[] { "Decryption failed. The passphrase is incorrect or the backup file has been corrupted." });
+                        fail.Checks.AddRange(baseChecks.Checks);
+                        fail.Checks.Add(PreflightCheckResult.Block("INVALID_PASSPHRASE", "Decryption failed. Invalid backup passphrase or corrupted file."));
+                        RaiseRestorePreflightException(fail, correlationId);
+                        return fail;
+                    }
+
                     tempExtractDir = Path.Combine(Path.GetTempPath(), $"sms_restore_preflight_{Guid.NewGuid():N}");
                     Directory.CreateDirectory(tempExtractDir);
-                    ZipFile.ExtractToDirectory(path, tempExtractDir, overwriteFiles: true);
-                    sqlPath = Directory.GetFiles(tempExtractDir, "*.sql", SearchOption.AllDirectories)
-                        .OrderByDescending(File.GetLastWriteTimeUtc)
-                        .FirstOrDefault();
+                    var decryptedFile = Path.Combine(tempExtractDir, "decrypted_backup");
+                    AesGcmEncryptionService.DecryptFileWithPassphrase(path, decryptedFile, request.EncryptionPassphrase);
+
+                    if (IsZipFile(decryptedFile))
+                    {
+                        var zipExtractDir = Path.Combine(tempExtractDir, "zip_content");
+                        Directory.CreateDirectory(zipExtractDir);
+                        ZipFile.ExtractToDirectory(decryptedFile, zipExtractDir, overwriteFiles: true);
+                        sqlPath = Directory.GetFiles(zipExtractDir, "*.sql", SearchOption.AllDirectories)
+                            .OrderByDescending(File.GetLastWriteTimeUtc)
+                            .FirstOrDefault();
+                    }
+                    else
+                    {
+                        sqlPath = decryptedFile;
+                    }
                 }
-                else if (string.Equals(extension, ".sql", StringComparison.OrdinalIgnoreCase))
+                else
                 {
-                    sqlPath = path;
+                    if (string.Equals(extension, ".zip", StringComparison.OrdinalIgnoreCase))
+                    {
+                        tempExtractDir = Path.Combine(Path.GetTempPath(), $"sms_restore_preflight_{Guid.NewGuid():N}");
+                        Directory.CreateDirectory(tempExtractDir);
+                        ZipFile.ExtractToDirectory(path, tempExtractDir, overwriteFiles: true);
+                        sqlPath = Directory.GetFiles(tempExtractDir, "*.sql", SearchOption.AllDirectories)
+                            .OrderByDescending(File.GetLastWriteTimeUtc)
+                            .FirstOrDefault();
+                    }
+                    else if (string.Equals(extension, ".sql", StringComparison.OrdinalIgnoreCase))
+                    {
+                        sqlPath = path;
+                    }
                 }
 
                 var compatibilityChecks = new List<Func<PreflightCheckResult>>();
@@ -386,6 +434,21 @@ namespace School_Management_System.Services
                     backupPath = zipPath;
                 }
 
+                if (!string.IsNullOrWhiteSpace(request.EncryptionPassphrase))
+                {
+                    progress?.Report("Encrypting backup with AES-256-GCM...");
+                    var encPath = Path.ChangeExtension(backupPath, ".smsenc");
+                    if (File.Exists(encPath))
+                    {
+                        File.Delete(encPath);
+                    }
+
+                    AesGcmEncryptionService.EncryptFileWithPassphrase(backupPath, encPath, request.EncryptionPassphrase);
+                    TryDeleteFile(backupPath);
+                    backupPath = encPath;
+                    details.AppendLine($"Encrypted backup with AES-256-GCM: {Path.GetFileName(encPath)}");
+                }
+
                 var backupInfo = new FileInfo(backupPath);
                 if (!ValidateBackupArtifact(backupPath, out var backupValidationMessage))
                 {
@@ -538,7 +601,51 @@ namespace School_Management_System.Services
                 details.AppendLine($"Using mysql: {mysqlPath}");
 
                 var sqlPath = request.RestoreFilePath;
-                if (string.Equals(Path.GetExtension(sqlPath), ".zip", StringComparison.OrdinalIgnoreCase))
+                if (AesGcmEncryptionService.IsEncryptedBackup(sqlPath))
+                {
+                    if (string.IsNullOrWhiteSpace(request.EncryptionPassphrase))
+                    {
+                        result.Summary = "Backup file is encrypted. Passphrase is required.";
+                        return result;
+                    }
+
+                    progress?.Report("Decrypting AES-256 encrypted backup...");
+                    extractedTempDir = Path.Combine(Path.GetTempPath(), $"sms_restore_{Guid.NewGuid():N}");
+                    Directory.CreateDirectory(extractedTempDir);
+                    var decryptedFile = Path.Combine(extractedTempDir, "decrypted_source");
+                    try
+                    {
+                        AesGcmEncryptionService.DecryptFileWithPassphrase(sqlPath, decryptedFile, request.EncryptionPassphrase);
+                    }
+                    catch (Exception ex)
+                    {
+                        result.Summary = $"Decryption failed: {ex.Message}";
+                        details.AppendLine(ex.ToString());
+                        return result;
+                    }
+
+                    if (IsZipFile(decryptedFile))
+                    {
+                        var zipExtractDir = Path.Combine(extractedTempDir, "extracted");
+                        Directory.CreateDirectory(zipExtractDir);
+                        ZipFile.ExtractToDirectory(decryptedFile, zipExtractDir, overwriteFiles: true);
+                        sqlPath = Directory.GetFiles(zipExtractDir, "*.sql", SearchOption.AllDirectories)
+                            .OrderByDescending(File.GetLastWriteTimeUtc)
+                            .FirstOrDefault() ?? string.Empty;
+                        extractedBrandingDir = Path.Combine(zipExtractDir, BrandingAssetsFolderName);
+                    }
+                    else
+                    {
+                        sqlPath = decryptedFile;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(sqlPath) || !File.Exists(sqlPath))
+                    {
+                        result.Summary = "Decrypted backup does not contain valid SQL content.";
+                        return result;
+                    }
+                }
+                else if (string.Equals(Path.GetExtension(sqlPath), ".zip", StringComparison.OrdinalIgnoreCase))
                 {
                     progress?.Report("Extracting SQL from ZIP...");
                     extractedTempDir = Path.Combine(Path.GetTempPath(), $"sms_restore_{Guid.NewGuid():N}");
@@ -836,6 +943,21 @@ namespace School_Management_System.Services
                 return false;
             }
 
+            if (AesGcmEncryptionService.IsEncryptedBackup(artifactPath))
+            {
+                var minSize = AesGcmEncryptionService.MagicHeader.Length +
+                              AesGcmEncryptionService.SaltSizeBytes +
+                              AesGcmEncryptionService.NonceSizeBytes +
+                              AesGcmEncryptionService.TagSizeBytes;
+                if (info.Length <= minSize)
+                {
+                    message = "Backup validation failed: Encrypted backup file is empty or corrupted.";
+                    return false;
+                }
+
+                return true;
+            }
+
             if (string.Equals(info.Extension, ".zip", StringComparison.OrdinalIgnoreCase))
             {
                 using var archive = ZipFile.OpenRead(artifactPath);
@@ -873,6 +995,27 @@ namespace School_Management_System.Services
 
             message = "Backup validation failed: unsupported backup artifact type.";
             return false;
+        }
+
+        private static bool IsZipFile(string filePath)
+        {
+            try
+            {
+                if (!File.Exists(filePath) || new FileInfo(filePath).Length < 4)
+                {
+                    return false;
+                }
+
+                using var stream = File.OpenRead(filePath);
+                var header = new byte[4];
+                return stream.Read(header, 0, 4) == 4 &&
+                       header[0] == 0x50 && header[1] == 0x4B &&
+                       (header[2] == 0x03 || header[2] == 0x05 || header[2] == 0x07);
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private static string ReadPreviewText(Stream stream)
@@ -1194,7 +1337,7 @@ namespace School_Management_System.Services
         private static string CreateOptionFile(DbConnectionSettings connection)
         {
             var file = Path.Combine(Path.GetTempPath(), $"sms_mysql_{Guid.NewGuid():N}.cnf");
-            var lines = new[]
+            var lines = new List<string>
             {
                 "[client]",
                 $"host=\"{EscapeOption(connection.Host)}\"",
@@ -1203,6 +1346,15 @@ namespace School_Management_System.Services
                 $"password=\"{EscapeOption(connection.Password)}\"",
                 "protocol=tcp"
             };
+
+            var isLocal = string.Equals(connection.Host, "localhost", StringComparison.OrdinalIgnoreCase)
+                          || connection.Host == "127.0.0.1"
+                          || connection.Host == "::1";
+
+            if (!isLocal)
+            {
+                lines.Add("ssl-mode=REQUIRED");
+            }
 
             File.WriteAllLines(file, lines, new UTF8Encoding(false));
             return file;
@@ -1679,12 +1831,14 @@ namespace School_Management_System.Services
         public string BackupFolder { get; set; } = string.Empty;
         public bool ZipCompression { get; set; }
         public string MySqlBinFolder { get; set; } = string.Empty;
+        public string? EncryptionPassphrase { get; set; }
     }
 
     internal sealed class RestoreRequest
     {
         public string RestoreFilePath { get; set; } = string.Empty;
         public string MySqlBinFolder { get; set; } = string.Empty;
+        public string? EncryptionPassphrase { get; set; }
     }
 
     internal sealed class BackupRestoreExecutionResult

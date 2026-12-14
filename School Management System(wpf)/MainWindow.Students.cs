@@ -467,6 +467,11 @@ namespace School_Management_System
                     return;
                 }
 
+                if (!SensitiveActionAuthService.EnsureReAuthenticated("Archive/Delete Student Record", this, "students", student.Id))
+                {
+                    return;
+                }
+
                 var user = _userService.GetById(student.UserId);
                 AuditTrailService.Log("DELETE", "students", student.Id, student, null);
                 AuditTrailService.Log("DELETE", "student_accounts", student.Id, new

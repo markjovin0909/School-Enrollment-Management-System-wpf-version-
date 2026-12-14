@@ -11,3 +11,4 @@ using System.Runtime.CompilerServices;
 )]
 [assembly: InternalsVisibleTo("SMS.GovernanceSmoke")]
 [assembly: InternalsVisibleTo("SMS.BackendTests")]
+[assembly: InternalsVisibleTo("SMS.EncryptHistoricalData")]

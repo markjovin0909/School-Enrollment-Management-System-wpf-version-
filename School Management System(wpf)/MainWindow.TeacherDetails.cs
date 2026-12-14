@@ -240,6 +240,8 @@ namespace School_Management_System
 
             if (!AppFeedbackService.Confirm("Are you sure you want to delete this teacher?", "Confirm Delete", this)) return;
 
+            if (!SensitiveActionAuthService.EnsureReAuthenticated("Delete Teacher Record", this, "teachers", _teacherDetailRecord.Id)) return;
+
             try
             {
                 var user = _userService.GetById(_teacherDetailRecord.UserId);

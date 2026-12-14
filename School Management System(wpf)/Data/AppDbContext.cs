@@ -1,6 +1,7 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using School_Management_System.Configuration;
+using School_Management_System.Data.Converters;
 using School_Management_System.Models;
 
 namespace School_Management_System.Data
@@ -51,12 +52,23 @@ namespace School_Management_System.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            var encryptedConverter = new EncryptedStringConverter();
+            var encryptedRequiredConverter = new EncryptedRequiredStringConverter();
+
             modelBuilder.Entity<User>().Property(e => e.Role).HasConversion<string>();
             modelBuilder.Entity<User>().Property(e => e.Status).HasConversion<string>();
 
             modelBuilder.Entity<Teacher>().Property(e => e.Status).HasConversion<string>();
+            modelBuilder.Entity<Teacher>().Property(e => e.ContactNo).HasConversion(encryptedConverter);
+
             modelBuilder.Entity<Student>().Property(e => e.Status).HasConversion<string>();
             modelBuilder.Entity<Student>().Property(e => e.Sex).HasConversion<string>();
+            modelBuilder.Entity<Student>().Property(e => e.ContactNo).HasConversion(encryptedConverter);
+            modelBuilder.Entity<Student>().Property(e => e.GuardianContact).HasConversion(encryptedConverter);
+            modelBuilder.Entity<Student>().Property(e => e.Address).HasConversion(encryptedConverter);
+
+            modelBuilder.Entity<ArchiveRecord>().Property(e => e.Payload).HasConversion(encryptedRequiredConverter);
+            modelBuilder.Entity<AuditLog>().Property(e => e.Payload).HasConversion(encryptedConverter);
 
             modelBuilder.Entity<SchoolYear>().Property(e => e.Status).HasConversion<string>();
             modelBuilder.Entity<Announcement>().Property(e => e.AudienceType).HasConversion<string>();

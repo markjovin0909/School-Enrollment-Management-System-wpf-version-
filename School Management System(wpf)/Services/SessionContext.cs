@@ -22,6 +22,7 @@ namespace School_Management_System.Services
         }
 
         public static DateTime? LoginAtUtc { get; private set; }
+        public static DateTime? PreviousLoginAtUtc { get; set; }
         public static DateTime? LastActivityUtc { get; private set; }
 
         public static TimeSpan IdleTimeout { get; set; } = TimeSpan.FromMinutes(20);
@@ -50,6 +51,7 @@ namespace School_Management_System.Services
         {
             _currentUser = null;
             LoginAtUtc = null;
+            PreviousLoginAtUtc = null;
             LastActivityUtc = null;
         }
     }

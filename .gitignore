@@ -8,5 +8,17 @@
 **/*.pdb
 SMS Setup/Release/
 
-# Local environment overrides
+# Local environment overrides & sensitive files
 School Management System(wpf)/App.Release.config
+*.config.user
+*.key
+**/DatabaseOverrides.config
+
+# Build artifacts & dumps
+artifacts/
+build-verify/
+**/build-verify/
+
+# IDE / Agent workspace state
+mcps/
+terminals/

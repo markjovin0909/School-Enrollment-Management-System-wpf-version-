@@ -41,6 +41,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Grid.Column="0" Text="Backup Folder" VerticalAlignment="Center" Margin="0,0,10,8"/>
@@ -52,6 +53,22 @@
                 <Button Grid.Row="1" Grid.Column="2" x:Name="btnBrowseMySqlBinFolder" Content="Browse" Width="96" Margin="0,0,0,8" Style="{StaticResource GhostButton}"/>
 
                 <CheckBox Grid.Row="2" Grid.Column="1" x:Name="chkZipCompression" Content="Compress backup as .zip" VerticalAlignment="Center"/>
+
+                <StackPanel Grid.Row="3" Grid.Column="1" Margin="0,8,0,0">
+                    <CheckBox x:Name="chkEncryptBackup" Content="Encrypt backup file with password (AES-256-GCM)" VerticalAlignment="Center" Margin="0,0,0,6"/>
+                    <Grid x:Name="panelBackupEncryption" Visibility="Collapsed" Margin="0,2,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Password:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <PasswordBox Grid.Column="1" x:Name="pwdBackupPassword" Margin="0,0,16,0"/>
+                        <TextBlock Grid.Column="2" Text="Confirm:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <PasswordBox Grid.Column="3" x:Name="pwdBackupPasswordConfirm"/>
+                    </Grid>
+                </StackPanel>
             </Grid>
         </Border>
 
@@ -114,6 +131,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <controls:SectionHeader Grid.Row="0" Title="Restore Controls" Subtitle="" Margin="0,0,0,8"/>
                     <Border Grid.Row="1" Style="{StaticResource WarningBanner}" Margin="0,0,0,10">
@@ -128,15 +146,23 @@
                         <TextBox Grid.Column="0" x:Name="txtRestoreFile" Margin="0,0,10,8"/>
                         <Button Grid.Column="1" x:Name="btnBrowseRestoreFile" Content="Browse" Width="96" Margin="0,0,0,8" Style="{StaticResource GhostButton}"/>
                     </Grid>
-                    <CheckBox Grid.Row="3" x:Name="chkRestoreAcknowledge" Content="I understand restore will overwrite target database data." Margin="0,0,0,8"/>
-                    <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,0,0,8">
+                    <Grid Grid.Row="3" x:Name="panelRestorePassword" Visibility="Collapsed" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Backup Password:" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold"/>
+                        <PasswordBox Grid.Column="1" x:Name="pwdRestorePassword"/>
+                    </Grid>
+                    <CheckBox Grid.Row="4" x:Name="chkRestoreAcknowledge" Content="I understand restore will overwrite target database data." Margin="0,0,0,8"/>
+                    <StackPanel Grid.Row="5" Orientation="Horizontal" Margin="0,0,0,8">
                         <TextBlock Text="Type RESTORE to enable:" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <TextBox x:Name="txtRestoreTypeConfirm" Width="180"/>
                     </StackPanel>
-                    <Border Grid.Row="5" Style="{StaticResource InfoBanner}" Margin="0,0,0,8">
+                    <Border Grid.Row="6" Style="{StaticResource InfoBanner}" Margin="0,0,0,8">
                         <TextBlock x:Name="lblRestorePreflight" TextWrapping="Wrap"/>
                     </Border>
-                    <StackPanel Grid.Row="6">
+                    <StackPanel Grid.Row="7">
                         <WrapPanel Margin="0,0,0,8">
                             <Button x:Name="btnRestoreNow" Content="Restore Now" Width="120"/>
                             <Button x:Name="btnViewLog" Content="View Log" Width="110" Style="{StaticResource GhostButton}"/>

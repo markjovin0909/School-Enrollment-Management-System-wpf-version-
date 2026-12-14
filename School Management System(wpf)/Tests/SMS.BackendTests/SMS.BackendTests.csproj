@@ -22,4 +22,15 @@
   <ItemGroup>
     <ProjectReference Include="..\..\School Management System(wpf).csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\App.config">
+      <Link>App.config</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\..\App.config">
+      <Link>testhost.dll.config</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
 </Project>

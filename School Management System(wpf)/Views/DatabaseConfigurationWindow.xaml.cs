@@ -85,9 +85,9 @@ namespace School_Management_System.Views
             try
             {
                 DatabaseConfig.Save(env, txtLocal.Text.Trim(), txtRemote.Text.Trim(), txtOnline.Text.Trim());
-                SetStatus("Database settings saved. New connections will use the selected environment.", true);
+                SetStatus("Database settings saved and encrypted with Windows DPAPI for this user account.", true);
                 MessageBox.Show(
-                    "Database settings were saved successfully.",
+                    "Database settings were saved and encrypted with Windows DPAPI successfully.",
                     "Database Settings",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);

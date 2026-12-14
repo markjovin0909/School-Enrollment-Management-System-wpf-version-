@@ -231,6 +231,12 @@
                                 <TextBlock x:Name="txtCurrentEnvironment"
                                            Foreground="#2563EB"
                                            Style="{StaticResource Text.CaptionStrong}"/>
+                                <TextBlock Text="  •  "
+                                           Style="{StaticResource Text.Caption}"
+                                           Foreground="#94A3B8"/>
+                                <TextBlock x:Name="txtLastLogin"
+                                           Foreground="#059669"
+                                           Style="{StaticResource Text.CaptionStrong}"/>
                             </StackPanel>
                         </StackPanel>
                     </StackPanel>
@@ -2413,17 +2419,11 @@
                         </TabItem.Resources>
                         <Grid Margin="0,0,0,4">
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"
                                                MinHeight="560"/>
                             </Grid.RowDefinitions>
 
-                            <controls:SectionHeader Grid.Row="0"
-                                                    Title="Master Data"
-                                                    Subtitle="School settings and academic structure"
-                                                    Margin="0,0,0,10"/>
-
-                            <Grid Grid.Row="1">
+                            <Grid Grid.Row="0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="248"/>
                                     <ColumnDefinition Width="*"/>
@@ -2501,17 +2501,11 @@
                         </TabItem.Resources>
                         <Grid Margin="0,0,0,4">
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"
                                                MinHeight="560"/>
                             </Grid.RowDefinitions>
 
-                            <controls:SectionHeader Grid.Row="0"
-                                                    Title="Scheduling"
-                                                    Subtitle="Class offerings, schedules, and facilities"
-                                                    Margin="0,0,0,10"/>
-
-                            <Grid Grid.Row="1">
+                            <Grid Grid.Row="0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="248"/>
                                     <ColumnDefinition Width="*"/>
@@ -2587,17 +2581,11 @@
                         </TabItem.Resources>
                         <Grid Margin="0,0,0,4">
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"
                                                MinHeight="560"/>
                             </Grid.RowDefinitions>
 
-                            <controls:SectionHeader Grid.Row="0"
-                                                    Title="Accounts &amp; Compliance"
-                                                    Subtitle="Accounts, requirements, and archives"
-                                                    Margin="0,0,0,10"/>
-
-                            <Grid Grid.Row="1">
+                            <Grid Grid.Row="0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="248"/>
                                     <ColumnDefinition Width="*"/>
@@ -2664,17 +2652,11 @@
                         </TabItem.Resources>
                         <Grid Margin="0,0,0,4">
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"
                                                MinHeight="560"/>
                             </Grid.RowDefinitions>
 
-                            <controls:SectionHeader Grid.Row="0"
-                                                    Title="Maintenance"
-                                                    Subtitle="Backup, restore, and year-end"
-                                                    Margin="0,0,0,10"/>
-
-                            <Grid Grid.Row="1">
+                            <Grid Grid.Row="0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="248"/>
                                     <ColumnDefinition Width="*"/>

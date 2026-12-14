@@ -5,6 +5,7 @@ using System.Linq;
 using System.Windows;
 using Microsoft.Win32;
 using School_Management_System.Services;
+using School_Management_System.Services.Cryptography;
 
 namespace School_Management_System.Views
 {
@@ -20,6 +21,7 @@ namespace School_Management_System.Views
         private bool _restoreBusy;
         private string? _restorePreflightCachePath;
         private DateTime _restorePreflightCacheLastWriteUtc;
+        private string? _restorePreflightCachePassword;
         private RestorePreflightResult? _restorePreflightCacheResult;
 
         public BackupRestoreWindow(Action? requestSessionRefresh = null)
@@ -30,6 +32,16 @@ namespace School_Management_System.Views
             chkZipCompression.Checked += (_, _) => PersistSettings();
             chkZipCompression.Unchecked += (_, _) => PersistSettings();
 
+            chkEncryptBackup.Checked += (_, _) =>
+            {
+                panelBackupEncryption.Visibility = Visibility.Visible;
+                pwdBackupPassword.Focus();
+            };
+            chkEncryptBackup.Unchecked += (_, _) =>
+            {
+                panelBackupEncryption.Visibility = Visibility.Collapsed;
+            };
+
             btnBrowseBackupFolder.Click += (_, _) => BrowseBackupFolder();
             btnBrowseRestoreFile.Click += (_, _) => BrowseRestoreFile();
             btnBrowseMySqlBinFolder.Click += (_, _) => BrowseMySqlBinFolder();
@@ -39,6 +51,15 @@ namespace School_Management_System.Views
             btnOpenBackupFolder.Click += (_, _) => OpenBackupFolder();
             btnViewLog.Click += (_, _) => ViewLog();
             txtRestoreFile.TextChanged += (_, _) =>
+            {
+                var filePath = (txtRestoreFile.Text ?? string.Empty).Trim();
+                var isEncrypted = AesGcmEncryptionService.IsEncryptedBackup(filePath);
+                panelRestorePassword.Visibility = isEncrypted ? Visibility.Visible : Visibility.Collapsed;
+
+                InvalidateRestorePreflightCache();
+                UpdateRestoreExecutionAvailability();
+            };
+            pwdRestorePassword.PasswordChanged += (_, _) =>
             {
                 InvalidateRestorePreflightCache();
                 UpdateRestoreExecutionAvailability();
@@ -135,7 +156,7 @@ namespace School_Management_System.Views
         {
             var dialog = new OpenFileDialog
             {
-                Filter = "SQL/ZIP backup files (*.sql;*.zip)|*.sql;*.zip|SQL files (*.sql)|*.sql|ZIP files (*.zip)|*.zip",
+                Filter = "All supported backup files (*.sql;*.zip;*.smsenc)|*.sql;*.zip;*.smsenc|Encrypted backup files (*.smsenc)|*.smsenc|SQL files (*.sql)|*.sql|ZIP files (*.zip)|*.zip|All files (*.*)|*.*",
                 CheckFileExists = true,
                 Title = "Select restore source"
             };
@@ -175,6 +196,26 @@ namespace School_Management_System.Views
                 return;
             }
 
+            string? encryptionPassphrase = null;
+            if (chkEncryptBackup.IsChecked == true)
+            {
+                var p1 = pwdBackupPassword.Password;
+                var p2 = pwdBackupPasswordConfirm.Password;
+                if (string.IsNullOrWhiteSpace(p1))
+                {
+                    MessageBox.Show("Please enter an encryption password for the backup.", "Encrypted Backup", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    pwdBackupPassword.Focus();
+                    return;
+                }
+                if (p1 != p2)
+                {
+                    MessageBox.Show("Backup encryption passwords do not match.", "Encrypted Backup", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    pwdBackupPasswordConfirm.Focus();
+                    return;
+                }
+                encryptionPassphrase = p1;
+            }
+
             PersistSettings();
             SetBackupBusy(true);
             lblBackupStatus.Text = "Starting backup...";
@@ -186,7 +227,8 @@ namespace School_Management_System.Views
                 {
                     BackupFolder = txtBackupFolder.Text.Trim(),
                     ZipCompression = chkZipCompression.IsChecked == true,
-                    MySqlBinFolder = txtMySqlBinFolder.Text.Trim()
+                    MySqlBinFolder = txtMySqlBinFolder.Text.Trim(),
+                    EncryptionPassphrase = encryptionPassphrase
                 }, progress);
 
                 _lastLogPath = result.LogFilePath;
@@ -233,6 +275,11 @@ namespace School_Management_System.Views
                 return;
             }
 
+            if (!SensitiveActionAuthService.EnsureReAuthenticated("Database Restore", this, "database"))
+            {
+                return;
+            }
+
             PersistSettings();
             SetRestoreBusy(true);
             lblRestoreStatus.Text = "Starting restore...";
@@ -244,7 +291,8 @@ namespace School_Management_System.Views
                 var result = await _service.RestoreAsync(new RestoreRequest
                 {
                     RestoreFilePath = txtRestoreFile.Text.Trim(),
-                    MySqlBinFolder = txtMySqlBinFolder.Text.Trim()
+                    MySqlBinFolder = txtMySqlBinFolder.Text.Trim(),
+                    EncryptionPassphrase = pwdRestorePassword.Password
                 }, progress);
 
                 _lastLogPath = result.LogFilePath;
@@ -354,9 +402,11 @@ namespace School_Management_System.Views
             }
 
             var info = new FileInfo(restorePath);
+            var restorePassword = pwdRestorePassword.Password;
             if (_restorePreflightCacheResult != null &&
                 string.Equals(_restorePreflightCachePath, restorePath, StringComparison.OrdinalIgnoreCase) &&
-                _restorePreflightCacheLastWriteUtc == info.LastWriteTimeUtc)
+                _restorePreflightCacheLastWriteUtc == info.LastWriteTimeUtc &&
+                string.Equals(_restorePreflightCachePassword, restorePassword, StringComparison.Ordinal))
             {
                 return _restorePreflightCacheResult;
             }
@@ -364,11 +414,13 @@ namespace School_Management_System.Views
             var result = _service.EvaluateRestorePreflight(new RestoreRequest
             {
                 RestoreFilePath = restorePath,
-                MySqlBinFolder = txtMySqlBinFolder.Text.Trim()
+                MySqlBinFolder = txtMySqlBinFolder.Text.Trim(),
+                EncryptionPassphrase = restorePassword
             });
 
             _restorePreflightCachePath = restorePath;
             _restorePreflightCacheLastWriteUtc = info.LastWriteTimeUtc;
+            _restorePreflightCachePassword = restorePassword;
             _restorePreflightCacheResult = result;
             return result;
         }

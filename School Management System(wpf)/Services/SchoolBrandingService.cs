@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using School_Management_System.Models;
 
 namespace School_Management_System.Services
 {
@@ -13,7 +14,16 @@ namespace School_Management_System.Services
 
         public SchoolBrandingSnapshot GetCurrentBranding()
         {
-            var setting = _schoolSettingService.GetLatest();
+            SchoolSetting? setting = null;
+            try
+            {
+                setting = _schoolSettingService.GetLatest();
+            }
+            catch
+            {
+                // Database may not be reachable at startup; fall back to product defaults gracefully.
+            }
+
             var schoolName = AppBrandingDefaults.ResolveSchoolName(setting?.SchoolName);
             var schoolCode = string.IsNullOrWhiteSpace(setting?.SchoolCode)
                 ? AppBrandingDefaults.SchoolCode

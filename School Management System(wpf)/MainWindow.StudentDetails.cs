@@ -319,6 +319,8 @@ namespace School_Management_System
 
             if (!AppFeedbackService.Confirm(message, "Confirm Delete", this)) return;
 
+            if (!SensitiveActionAuthService.EnsureReAuthenticated("Delete Student Record", this, "students", _studentDetailRecord.Id)) return;
+
             try
             {
                 var user = _userService.GetById(_studentDetailRecord.UserId);

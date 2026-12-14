@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using School_Management_System.Data;
 using School_Management_System.Models;
 using School_Management_System.Repositories;
@@ -66,6 +67,14 @@ namespace School_Management_System.Services
             {
                 return OperationResult<User>.Fail("Account is inactive. Please contact an administrator.");
             }
+
+            var lastLoginLog = db.AuditLogs
+                .Where(a => a.UserId == user.Id && a.Action == "LOGIN_SUCCESS")
+                .OrderByDescending(a => a.CreatedAt)
+                .Select(a => (DateTime?)a.CreatedAt)
+                .FirstOrDefault();
+
+            SessionContext.PreviousLoginAtUtc = lastLoginLog;
 
             user.UpdatedAt = DateTime.UtcNow;
             db.SaveChanges();
